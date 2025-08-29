@@ -34,7 +34,7 @@ std::unique_ptr<Engine> Engine::initialize() {
             .ppEnabledExtensionNames = extensions.data(),
         };
 
-        auto result = vkw::Instance::create(instance_info, engine->instance_, HostMemoryAllocator::get());
+        auto result = vkw::Instance::create(instance_info, engine->instance_, Singleton<HostMemoryAllocator>::get());
     }
 
     // debug utils messenger (if we can use)
@@ -60,7 +60,7 @@ std::unique_ptr<Engine> Engine::initialize() {
             .pUserData = nullptr,
         };
 
-        auto result = engine->create_debug_utils_messenger_(*engine->instance_, &messenger_info, HostMemoryAllocator::get(), &engine->debug_utils_messenger_);
+        auto result = engine->create_debug_utils_messenger_(*engine->instance_, &messenger_info, Singleton<HostMemoryAllocator>::get(), &engine->debug_utils_messenger_);
     }
 #endif
 
@@ -142,7 +142,7 @@ std::unique_ptr<Engine> Engine::initialize() {
             .pEnabledFeatures = nullptr,
         };
 
-        auto result = vkw::Device::create(physical_device, device_info, engine->device_, HostMemoryAllocator::get());
+        auto result = vkw::Device::create(physical_device, device_info, engine->device_, Singleton<HostMemoryAllocator>::get());
     }
 
     // create device queue

@@ -25,9 +25,9 @@ class Engine {
 public:
     ~Engine() noexcept {
 #if defined(VK_EXT_DEBUG_UTILS_EXTENSION_NAME)
-            destroy_debug_utils_messenger_(*instance_, debug_utils_messenger_, HostMemoryAllocator::get());
+            destroy_debug_utils_messenger_(*instance_, debug_utils_messenger_, Singleton<HostMemoryAllocator>::get());
 #endif
-        }
+    }
 
     static std::unique_ptr<Engine> initialize();
 };

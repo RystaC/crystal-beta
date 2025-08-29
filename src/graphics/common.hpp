@@ -4,8 +4,10 @@
 #include <array>
 #include <chrono>
 #include <format>
-#include <memory>
 #include <limits>
+#include <memory>
+#include <mutex>
+#include <stack>
 
 #include "../vkw/Instance.hpp"
 #include "../vkw/Device.hpp"
@@ -63,7 +65,7 @@ constexpr double F64_MAX = std::numeric_limits<double>::max();
 constexpr float F32_MIN = std::numeric_limits<float>::lowest();
 constexpr double F64_MIN = std::numeric_limits<double>::lowest();
 
-namespace literals {
+namespace literal {
 
 inline size_t operator""_kB(size_t value) {
     return value * 1024;
@@ -76,5 +78,52 @@ inline size_t operator""_gB(size_t value) {
 }
 
 }
+
+class SingletonFinalizer final {
+public:
+    using Finalizer = void(*)();
+
+private:
+    std::stack<Finalizer, std::vector<Finalizer>> finalizers_;
+
+public:
+    ~SingletonFinalizer() noexcept {
+        while(!finalizers_.empty()) {
+            auto& finalizer = finalizers_.top();
+            finalizer();
+            finalizers_.pop();
+        }
+    }
+
+    static void add(Finalizer finalizer) {
+        static SingletonFinalizer singleton_finalizer{};
+        singleton_finalizer.finalizers_.push(finalizer);
+    }
+};
+
+template<typename T>
+class Singleton final {
+    static T* instance_ptr_;
+    static std::once_flag is_initialized_;
+
+    static void create_() {
+        instance_ptr_ = new T;
+        SingletonFinalizer::add(&Singleton<T>::destroy_);
+    }
+
+    static void destroy_() noexcept {
+        delete instance_ptr_;
+        instance_ptr_ = nullptr;
+    }
+
+public:
+    static auto& get() {
+        std::call_once(is_initialized_, create_);
+        return *instance_ptr_;
+    }
+};
+
+template<typename T> std::once_flag Singleton<T>::is_initialized_;
+template<typename T> T* Singleton<T>::instance_ptr_ = nullptr;
 
 }
